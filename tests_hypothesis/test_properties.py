@@ -1,7 +1,7 @@
 """Лаб 13, Хэсэг B: Hypothesis (шинж чанарт суурилсан) тестүүд.
 Хүлээлт нь calc.py-ийн толгойн спецификациас гарна, кодын одоогийн гаралтаас биш."""
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import example, given, strategies as st
 
 import calc
 
@@ -119,7 +119,15 @@ def test_total_score_within_0_and_100(args):
 
 # Төрөл: алдааны гэрээ, ТАЛБАР БҮРД: НЭГ талбарыг спекийн мужаас дээд талд нь гаргаж,
 # бусдыг мужид нь үүсгэнэ.
-@pytest.mark.parametrize("field", list(RANGES))
+@pytest.mark.parametrize("field", [
+    "att",
+    pytest.param("lab", marks=pytest.mark.xfail(
+        strict=True,
+        reason="Нуугдсан алдаа: calc.py:62 лабын дээд хязгаар 50 (спек 40), lab=41 ValueError өгөхгүй")),
+    "quiz1", "quiz2", "exam",
+])
+# Hypothesis-ийн хумисан сөрөг жишээг тогтоов (lab=40+1.0=41.0, бусад талбар 0):
+@example(base={"att": 0.0, "lab": 0.0, "quiz1": 0.0, "quiz2": 0.0, "exam": 0.0}, delta=1.0)
 @given(base=valid_scores, delta=st.floats(min_value=0.001, max_value=20, allow_nan=False))
 def test_total_score_field_above_max_raises(field, base, delta):
     lo, hi = RANGES[field]
