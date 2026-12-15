@@ -47,3 +47,42 @@ python covpct.py results/cov-pynguin.json
 **`xfail(strict=True)`-ийн жишээ (`test_24`):** Pynguin энэ тестэд өөрөө `@pytest.mark.xfail(strict=True)` тавьсан. `--runxfail`-ээр ажиллуулахад (`results/pynguin-xfail-test24.txt`) тест `calc.py:46`-д `TypeError: '<' not supported between instances of 'list' and 'int'` гэж унасан: `gpa_val` нь `list` байсан тул `gpa_val < 0` харьцуулалт тоо биш төрөл дээр бүтэлгүйтсэн. Спекийн алдааны гэрээ нь `ValueError` тул `TypeError` нь «хүлээгдэж буй» зан төлөв биш, Pynguin үүнийг тэмдэглэх зорилгоор xfail тавьсан. Энэ нь нуугдсан алдааг олсон гэсэн үг **биш**, зөвхөн төрлийн буруу оролтод код `ValueError`-оос өөр алдаа өгдөг гэдгийг л харуулна.
 
 **Pynguin нуугдсан алдааг олсон уу?** Үгүй. `xfail`-ээс бусад бүх тест ногоон гарсан, `xfail` нь дээрх `TypeError` (оролтын төрлийн асуудал) учраас спекийн алдаа биш. Үүссэн assertion бүрийг спекээр шалгахад (жишээ нь `test_26`-ийн `== 13` ба `== 70`, `test_23`-ийн `== 50`, `test_0`-ийн `letter_grade(False) == "F"`) спекийг зөрчсөн зан төлөвийг «зөв» гэж тогтоосон assertion олдсонгүй. Гэхдээ ямар ч тест `total_score`-ийг амжилттай (`ValueError`-гүй) дуудахдаа `lab`-д 0-ээс өөр утга өгөөгүй, өөрөөр хэлбэл `lab`-ийн заагт ойрхон утга ашиглаагүй. Line ба Branch 100% нь бүх мөр, салаа ядаж нэг удаа ажилласан гэсэн үг боловч гаралтын утга спекэд таарч байгааг батлахгүй: Pynguin-ий assertion нь кодын одоогийн гаралт тул код буруу байсан ч буруу утгыг «зөв» гэж тэмдэглэх эрсдэлтэй.
+
+## B: Hypothesis (шинж чанарт суурилсан)
+
+`tests_hypothesis/test_properties.py`: 14 тест функц, `total_score`-ийн хоёр нь 5 талбараар parametrize хийгдэх тул pytest нийт **22 тест** ажиллуулсан.
+
+| Шинж чанар (тест) | Төрөл | Үр дүн |
+|-------------------|-------|--------|
+| `test_letter_grade_in_valid_set` | гаралтын олонлог | ногоон |
+| `test_letter_grade_out_of_range_raises` | алдааны гэрээ | ногоон |
+| `test_letter_grade_is_monotonic` | монотон | ногоон |
+| `test_gpa_within_0_and_4` | муж/инвариант | ногоон |
+| `test_gpa_ignores_order` | метаморф | ногоон |
+| `test_gpa_empty_raises` | алдааны гэрээ | ногоон |
+| `test_scholarship_result_in_allowed_set` | гаралтын олонлог | ногоон |
+| `test_scholarship_violation_is_always_zero` | инвариант | ногоон |
+| `test_scholarship_monotonic_in_gpa` | монотон | ногоон |
+| `test_scholarship_gpa_out_of_range_raises` | алдааны гэрээ | ногоон |
+| `test_scholarship_negative_credits_raises` | алдааны гэрээ | ногоон |
+| `test_total_score_within_0_and_100` (мужид оролт) | муж/инвариант | ногоон |
+| `test_total_score_field_above_max_raises[att, quiz1, quiz2, exam]` | алдааны гэрээ, талбар бүр | ногоон |
+| `test_total_score_field_above_max_raises[lab]` | алдааны гэрээ, талбар бүр | **УЛААН** |
+| `test_total_score_field_below_min_raises[5 талбар]` | алдааны гэрээ, талбар бүр | ногоон |
+
+Төрөл: гаралтын олонлог, алдааны гэрээ, монотон, муж/инвариант, метаморф (5 өөр төрөл). `total_score`-ийн алдааны гэрээг талбар бүрт, дээд ба доод талд тусад нь шалгасан: нэг талбарыг спекийн мужаас гаргаж, бусдыг мужид нь үүсгэсэн.
+
+`pytest tests_hypothesis 2>&1 | tee results/hypothesis-bug.txt`: **1 failed, 21 passed**. Унасан тест `test_total_score_field_above_max_raises[lab]`, Hypothesis-ийн хумисан сөрөг жишээ (`results/hypothesis-bug.txt`):
+
+```
+Failed: DID NOT RAISE <class 'ValueError'>
+Failing test case: test_total_score_field_above_max_raises(
+    field='lab',
+    base={'att': 0.0, 'lab': 0.0, 'quiz1': 0.0, 'quiz2': 0.0, 'exam': 0.0},  # or any other generated value
+    delta=1.0,
+)
+```
+
+**Сөрөг жишээг спецификацитай тулгах:** `lab = 40 + 1.0 = 41.0`, бусад талбар 0. Спек: «лаб 0-40, гадуур бол ValueError». Харин `total_score` `ValueError` өгөөгүй, 41.0-г хүлээн авсан. Кодын `calc.py:62`-д `if lab < 0 or lab > 50:` гэж байгаа тул лабын дээд хязгаар 40 биш **50** болсон (алдааны мессеж нь «Лаб 0-40 хооронд» гэж 40-ийг хэлдэг ч нөхцөл нь 50). Үр дагавар: бүх талбар дээд мужид байхад нийлбэр 10+50+10+10+30 = 110 болж, «буцаах утга ҮРГЭЛЖ 0-100» гэсэн спекийг ч зөрчинө. Энэ нь нуугдсан алдаа мөн.
+
+**Яагаад бусад шинж чанар алдааг олоогүй вэ:** `test_total_score_within_0_and_100` нь оролтыг спекийн мужид (лаб ≤ 40) үүсгэдэг тул нийлбэр 100-аас хэтрэхгүй, алдаа нуугдсан хэвээр. Алдаа зөвхөн «лабыг мужаас бага зэрэг хэтрүүлэхэд ValueError гарах ёстой» гэсэн алдааны гэрээг талбар бүрээр шалгахад л илэрсэн. Шинж ногоон байгаа нь алдаагүйн баталгаа биш.
