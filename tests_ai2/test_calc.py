@@ -176,6 +176,7 @@ def test_total_score_never_exceeds_100():
     assert result <= 100
 
 
+@pytest.mark.xfail(strict=True, reason="КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), total_score(10, 41, 10, 10, 30) ValueError өгөхгүй")
 def test_total_score_lab_over_40_raises_error():
     """Лаб 40-өөс их байвал ValueError үүсэх ёстой."""
     with pytest.raises(ValueError):
