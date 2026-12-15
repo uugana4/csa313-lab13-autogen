@@ -99,3 +99,81 @@ Failing test case: test_total_score_field_above_max_raises(
 `pytest tests_hypothesis --cov=calc --cov-branch ...` (`results/pytest-hypothesis.txt`): **21 passed, 1 xfailed**. `python covpct.py results/cov-hypothesis.json`: **Line 39/39 = 100.0%, Branch 30/30 = 100.0%**.
 
 Анхаарах: Hypothesis ба Pynguin хоёулаа Line 100% / Branch 100% хамралттай боловч алдааг зөвхөн Hypothesis олсон. Хамралт ижил байсан ч алдаа олдох эсэх нь тестийн assertion-ы чанараас (спекээс гаргасан алдааны гэрээ vs кодын одоогийн гаралт) хамаарна.
+
+## C: AI-аар тест үүсгэлт
+
+Хоёр өөр үйлдвэрийн AI-д **ижил prompt**-оор calc.py-ийн тестийг бичүүлсэн. Prompt, AI-ийн нэр, загвар, огноо, AI юу хийснийг `prompts/ai1.md`, `prompts/ai2.md` файлд бүртгэсэн.
+
+| | AI 1 | AI 2 |
+|---|---|---|
+| AI | Claude (Anthropic), Claude Desktop апп | ChatGPT (OpenAI), chatgpt.com |
+| Загвар | Opus 5.5 (Medium) | GPT-5.6 Luna |
+| Calc.py хэрхэн очсон | AI компьютерт хандах эрхтэй, calc.py-г өөрөө уншсан | calc.py-г чат руу paste хийсэн |
+| Тестийн хавтас | `tests_ai1/` | `tests_ai2/` |
+
+Prompt: «Энэ Python модульд орчин үеийн pytest тестүүд бич: зааг утгууд, алдааны замууд, parametrize ашигла. Спецификаци нь docstring-д бий. Хариуд зөвхөн нэг файлын (test_calc.py) Python код өг, import calc ашигла.»
+
+Тайлбар: AI 1-д prompt-оос өмнө санамсаргүйгээр нэг терминалын команд (`pbcopy ...`) мессежээр явсан. AI 2 «зөвхөн код өг» гэсэн заавраас гадуур код блокийн дараа ажиллуулах команд болон тайлбар нэмсэн. Хоёр AI-ийн өгсөн код өөрчлөгдөөгүйгээр эхлээд тусдаа commit болсон (raw), дараа нь xfail тэмдэглэгээг тусдаа commit-оор хийсэн.
+
+### Анхны ажиллуулалт (iteration-аас өмнө)
+
+| | Тест | Үр дүн (`results/pytest-aiN-before.txt`) | Line % | Branch % |
+|---|---|---|---|---|
+| AI 1 | 77 | 3 failed, 74 passed | 100.0 | 100.0 |
+| AI 2 | 64 | 1 failed, 63 passed | 100.0 | 100.0 |
+
+### Улаан тест бүрийн ангилал
+
+Улаан тест бүрийг спецификацитай (calc.py docstring) тулгасан. Ангилал 1: AI-ийн хүлээлт спекийг зөрчсөн (hallucination), тест засна эсвэл устгана. Ангилал 2: КОД спекийг зөрчсөн (AI алдааг олсон), тестийг устгахгүй, `xfail(strict=True)` тэмдэглэнэ. Энэ ажиллуулалтад ангилал 1 (AI-ийн буруу таамаг) гарсангүй, бүх улаан тест кодын зөрчил байсан. Ангилал, xfail тэмдэглэгээг спекийн дагуу би шийдсэн, commit-уудад Claude Sonnet 5.5 co-author-аар бүртгэгдсэн (тусламж авсан).
+
+**AI 1**
+
+| Тест | Алдааны мөр | Хэн буруу | Хийсэн үйлдэл |
+|---|---|---|---|
+| test_total_score_field_above_max_raises (lab, 0.01 ба 1, 2 тохиолдол) | `DID NOT RAISE ValueError` | Код: calc.py:62 `lab > 50`, спек 0-40 | xfail(strict=True) |
+| test_total_score_result_always_within_0_100 | `total_score(5.0, 50, 10, 10, 30) = 105.0` нь 100-аас их | Код: ижил мөр, спек «үр дүн үргэлж 0-100» | xfail(strict=True) |
+
+Iteration-ын дараах шинэ улаан тестүүд (8 failed, `results/pytest-ai1-after.txt`):
+
+| Тест | Алдааны мөр | Хэн буруу | Хийсэн үйлдэл |
+|---|---|---|---|
+| test_total_score_lab_above_40_raises (lab 40.01, 45, 49.99, 50; 4 тохиолдол) | `DID NOT RAISE` | Код: calc.py:62 | xfail(strict=True); lab 50.01 нь зөв ValueError өгдөг тул ногоон үлдсэн |
+| test_total_score_lab_above_40_with_others_max_raises (lab 40.01, 45, 50; 3 тохиолдол) | `DID NOT RAISE` | Код: calc.py:62 | xfail(strict=True) |
+| test_any_accepted_total_score_is_gradeable | `letter_grade(100.5)` нь calc.py:24 дээр ValueError | Код: total_score 100.5 буцаасан (calc.py:62 алдааны үр дагавар) | xfail(strict=True) |
+
+AI 1 өөрөө NaN-ийн 3 тестийг (8 тохиолдол) `xfail(strict=False)` гэж тэмдэглэсэн байсан. Спек NaN-ийг нэр заан хэлээгүй ч «мужаас гадуур бол ValueError» гэсэн ерөнхий дүрмээр үүнийг кодын зөрчил гэж үзэж `strict=True` болгосон. Энэ нь ойлголтын шийдвэр, спек тодорхой биш.
+
+**AI 2**
+
+| Тест | Алдааны мөр | Хэн буруу | Хийсэн үйлдэл |
+|---|---|---|---|
+| test_total_score_lab_over_40_raises_error (lab 41) | `DID NOT RAISE ValueError` | Код: calc.py:62 | xfail(strict=True) |
+
+Iteration-ын дараах шинэ улаан тестүүд (5 failed, `results/pytest-ai2-after.txt`):
+
+| Тест | Алдааны мөр | Хэн буруу | Хийсэн үйлдэл |
+|---|---|---|---|
+| test_total_score_decimal_invalid_boundaries (lab 40.001) | `DID NOT RAISE` | Код: calc.py:62 | xfail(strict=True) |
+| test_letter_grade_nan | `DID NOT RAISE` | Код: NaN дээр харьцуулалт False, ValueError гарахгүй (AI 1-тэй ижил дүгнэлт) | xfail(strict=True) |
+| test_gpa_non_finite_values (оноо нь NaN) | `DID NOT RAISE` | Код (NaN) | xfail(strict=True) |
+| test_scholarship_non_finite_gpa (gpa нь NaN) | `DID NOT RAISE` | Код (NaN) | xfail(strict=True) |
+| test_total_score_non_finite_inputs (NaN) | `DID NOT RAISE` | Код (NaN) | xfail(strict=True) |
+
+Эцсийн байдал: AI 1 нь 167 passed, 19 xfailed (`results/pytest-ai1-final.txt`). AI 2 нь 147 passed, 6 xfailed (`results/pytest-ai2-final.txt`).
+
+### Coverage-driven iteration
+
+Хоёр AI-д ижил мессеж илгээсэн: coverage ажиллуулсан, Missing багана хоосон, хамрагдаагүй мөр байхгүй гэж хэлээд, шалгаагүй байж болох нэмэлт тохиолдлуудыг (зааг, хослол, төрөл, алдааны зам) бодож `test_calc_extra.py` нэг файлаар өгөхийг хүссэн. Хоёр AI-ийн хамралт iteration-аас өмнө аль хэдийн 100% байсан тул «Missing мөр» өгөх боломжгүй байсан, иймээс энэ iteration хамралтыг биш, тестийн оролтын орон зайг өргөтгөсөн.
+
+| | Line % өмнө | Line % дараа | Branch % өмнө | Branch % дараа | Нийт тест (эцсийн) |
+|---|---|---|---|---|---|
+| AI 1 | 100.0 | 100.0 | 100.0 | 100.0 | 186 (167 passed, 19 xfailed) |
+| AI 2 | 100.0 | 100.0 | 100.0 | 100.0 | 153 (147 passed, 6 xfailed) |
+
+Эх: `results/cov-ai1-before.json`, `results/cov-ai1-after.json`, `results/cov-ai2-before.json`, `results/cov-ai2-after.json` (covpct.py-аар). Хамралт нэмэгдээгүй, гэхдээ шинэ тестүүд нуугдсан алдааны шинэ илрэлүүдийг (lab 40.001 ба 40.01 хүртэл 50, 100.5 гэсэн нийлбэр) олсон.
+
+### Нуугдсан алдааг AI олсон уу?
+
+Тийм, хоёр AI хоёулаа олсон. AI 1 анхны ажиллуулалтаар (lab 0.01 ба 1 давсан тест болон нийлбэр 105 гарсан тест), AI 2 `total_score(10, 41, 10, 10, 30)`-д зориулсан тестээр олсон. AI 2-ийн ерөнхий «буруу оролт» тест зөвхөн lab 51-ийг шалгадаг тул 41-50 завсарт алдааг мэдэхгүй өнгөрсөн; алдааг тусгайлан бичсэн нэг тест илрүүлсэн.
+
+Үүнийг зөвхөн спецификаци өгсөн учраас олох боломжтой болсон. docstring нь «lab 0-40» гэдгийг хэлж өгсөн тул AI хүлээгдэж буй утгыг (41 бол ValueError) кодоос биш спекээс гаргасан, ө.х. спек нь oracle болсон. Кодоос л унших AI код `> 50` гэж хэлж байгааг «зөв» гэж хүлээн зөвшөөрөх байсан, яг Pynguin шиг: код юу хийж байгааг тэр чигээр нь баталгаа болгодог.
