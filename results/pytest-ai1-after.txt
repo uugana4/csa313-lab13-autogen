@@ -1,0 +1,144 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.4, pytest-8.4.2, pluggy-1.7.0
+rootdir: /Users/macbook/Documents/csa313/lab13-autogen
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1, cov-7.1.0, hypothesis-6.170.36
+collected 186 items
+
+tests_ai1/test_calc.py ................................................. [ 26%]
+........x....x.............x                                             [ 41%]
+tests_ai1/test_calc_extra.py ................x.......................... [ 64%]
+...........xx.....FFFF.FFF......................xxxxx..........F..       [100%]
+
+=================================== FAILURES ===================================
+_________________ test_total_score_lab_above_40_raises[40.01] __________________
+
+lab = 40.01
+
+    @pytest.mark.parametrize("lab", [40.01, 45, 49.99, 50, 50.01])
+    def test_total_score_lab_above_40_raises(lab):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_extra.py:229: Failed
+___________________ test_total_score_lab_above_40_raises[45] ___________________
+
+lab = 45
+
+    @pytest.mark.parametrize("lab", [40.01, 45, 49.99, 50, 50.01])
+    def test_total_score_lab_above_40_raises(lab):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_extra.py:229: Failed
+_________________ test_total_score_lab_above_40_raises[49.99] __________________
+
+lab = 49.99
+
+    @pytest.mark.parametrize("lab", [40.01, 45, 49.99, 50, 50.01])
+    def test_total_score_lab_above_40_raises(lab):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_extra.py:229: Failed
+___________________ test_total_score_lab_above_40_raises[50] ___________________
+
+lab = 50
+
+    @pytest.mark.parametrize("lab", [40.01, 45, 49.99, 50, 50.01])
+    def test_total_score_lab_above_40_raises(lab):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_extra.py:229: Failed
+_________ test_total_score_lab_above_40_with_others_max_raises[40.01] __________
+
+lab = 40.01
+
+    @pytest.mark.parametrize("lab", [40.01, 45, 50])
+    def test_total_score_lab_above_40_with_others_max_raises(lab):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_extra.py:235: Failed
+___________ test_total_score_lab_above_40_with_others_max_raises[45] ___________
+
+lab = 45
+
+    @pytest.mark.parametrize("lab", [40.01, 45, 50])
+    def test_total_score_lab_above_40_with_others_max_raises(lab):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_extra.py:235: Failed
+___________ test_total_score_lab_above_40_with_others_max_raises[50] ___________
+
+lab = 50
+
+    @pytest.mark.parametrize("lab", [40.01, 45, 50])
+    def test_total_score_lab_above_40_with_others_max_raises(lab):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc_extra.py:235: Failed
+__________________ test_any_accepted_total_score_is_gradeable __________________
+
+    def test_any_accepted_total_score_is_gradeable():
+        """total_score хүлээн авсан бүх оролтын үр дүнг letter_grade алдаагүй үнэлэх ёстой."""
+        grids = [[0, TOTAL_MAX[f], TOTAL_MAX[f] + 0.5, TOTAL_MAX[f] + 10] for f in FIELDS]
+        for args in itertools.product(*grids):
+            try:
+                total = calc.total_score(*args)
+            except ValueError:
+                continue
+>           calc.letter_grade(total)  # ValueError гарвал тест унана
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests_ai1/test_calc_extra.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+score = 100.5
+
+    def letter_grade(score):
+        if score < 0 or score > 100:
+>           raise ValueError(f"Оноо 0-100 хооронд байх ёстой: {score}")
+E           ValueError: Оноо 0-100 хооронд байх ёстой: 100.5
+
+calc.py:24: ValueError
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.14.4-final-0 _______________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      0     30      0   100%
+-----------------------------------------------------
+TOTAL        39      0     30      0   100%
+Coverage JSON written to file results/cov-ai1-after.json
+=========================== short test summary info ============================
+XFAIL tests_ai1/test_calc.py::test_total_score_field_above_max_raises[0.01-lab] - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab=40.01 ValueError өгөхгүй
+XFAIL tests_ai1/test_calc.py::test_total_score_field_above_max_raises[1-lab] - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab=40.01 ValueError өгөхгүй
+XFAIL tests_ai1/test_calc.py::test_total_score_result_always_within_0_100 - КОД спекийг зөрчсөн: total_score(5.0, 50, 10, 10, 30) = 105.0 > 100 (calc.py:62)
+XFAIL tests_ai1/test_calc_extra.py::test_letter_grade_nan_raises - NaN нь 0-100 мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_scholarship_nan_raises[nan-15] - NaN нь gpa 0-4 мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_scholarship_nan_raises[3.5-nan] - NaN нь gpa 0-4 мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_nan_raises[att] - NaN нь зөвшөөрөгдөх мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_nan_raises[lab] - NaN нь зөвшөөрөгдөх мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_nan_raises[quiz1] - NaN нь зөвшөөрөгдөх мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_nan_raises[quiz2] - NaN нь зөвшөөрөгдөх мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_nan_raises[exam] - NaN нь зөвшөөрөгдөх мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+FAILED tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_raises[40.01]
+FAILED tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_raises[45]
+FAILED tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_raises[49.99]
+FAILED tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_raises[50]
+FAILED tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_with_others_max_raises[40.01]
+FAILED tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_with_others_max_raises[45]
+FAILED tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_with_others_max_raises[50]
+FAILED tests_ai1/test_calc_extra.py::test_any_accepted_total_score_is_gradeable
+================== 8 failed, 167 passed, 11 xfailed in 0.20s ===================
