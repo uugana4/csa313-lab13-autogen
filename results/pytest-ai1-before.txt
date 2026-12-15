@@ -1,0 +1,64 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.4, pytest-8.4.2, pluggy-1.7.0
+rootdir: /Users/macbook/Documents/csa313/lab13-autogen
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1, cov-7.1.0, hypothesis-6.170.36
+collected 77 items
+
+tests_ai1/test_calc.py ................................................. [ 63%]
+........F....F.............F                                             [100%]
+
+=================================== FAILURES ===================================
+______________ test_total_score_field_above_max_raises[0.01-lab] _______________
+
+field = 'lab', delta = 0.01
+
+    @pytest.mark.parametrize("field", FIELDS)
+    @pytest.mark.parametrize("delta", [0.01, 1])
+    def test_total_score_field_above_max_raises(field, delta):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc.py:139: Failed
+________________ test_total_score_field_above_max_raises[1-lab] ________________
+
+field = 'lab', delta = 1
+
+    @pytest.mark.parametrize("field", FIELDS)
+    @pytest.mark.parametrize("delta", [0.01, 1])
+    def test_total_score_field_above_max_raises(field, delta):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc.py:139: Failed
+_________________ test_total_score_result_always_within_0_100 __________________
+
+    def test_total_score_result_always_within_0_100():
+        """Инвариант: амжилттай буцсан бол үр дүн үргэлж 0-100 хооронд."""
+        grid = itertools.product(*(_boundary_values(MAXES[f]) for f in FIELDS))
+        for args in grid:
+            try:
+                result = calc.total_score(*args)
+            except ValueError:
+                continue
+>           assert 0 <= result <= 100, f"total_score{args} = {result}"
+E           AssertionError: total_score(5.0, 50, 10, 10, 30) = 105.0
+E           assert 105.0 <= 100
+
+tests_ai1/test_calc.py:162: AssertionError
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.14.4-final-0 _______________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      0     30      0   100%
+-----------------------------------------------------
+TOTAL        39      0     30      0   100%
+Coverage JSON written to file results/cov-ai1-before.json
+=========================== short test summary info ============================
+FAILED tests_ai1/test_calc.py::test_total_score_field_above_max_raises[0.01-lab]
+FAILED tests_ai1/test_calc.py::test_total_score_field_above_max_raises[1-lab]
+FAILED tests_ai1/test_calc.py::test_total_score_result_always_within_0_100 - ...
+========================= 3 failed, 74 passed in 0.13s =========================
