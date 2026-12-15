@@ -1,0 +1,48 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.4, pytest-8.4.2, pluggy-1.7.0
+rootdir: /Users/macbook/Documents/csa313/lab13-autogen
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1, cov-7.1.0, hypothesis-6.170.36
+collected 27 items / 26 deselected / 1 selected
+
+tests_pynguin/test_calc.py F                                             [100%]
+
+=================================== FAILURES ===================================
+___________________________________ test_24 ____________________________________
+
+    @pytest.mark.xfail(strict=True)
+    def test_24():
+        var_0 = calc_.scholarship(gpa_val=False, credits=False, has_violation=())
+        assert var_0 == 0
+        var_27 = calc_.total_score(
+            att=var_0, lab=var_0, quiz1=var_0, quiz2=var_0, exam=var_0
+        )
+        assert var_27 == 0
+        var_32 = 1017
+        var_36 = calc_.scholarship(gpa_val=3.8, credits=var_32, has_violation=var_27)
+        assert var_36 == 100
+        var_39 = hash
+>       calc_.scholarship(
+            gpa_val=[
+                5154.04,
+                'B-\nЛаб 13-ын бай модуль — тэтгэлэг, дүнгийн тооцоолол (Лаб 9/11-ийн Java хувилбарын Python порт).\n\nСПЕЦИФИКАЦИ (oracle):\n  letter_grade(score): 90-100 -> "A", 80-89.99 -> "B", 70-79.99 -> "C",\n                       60-69.99 -> "D", 0-59.99 -> "F"; гадуур бол ValueError.\n  gpa(scores):         дүнгүүдийн голч (A=4, B=3, C=2, D=1, F=0);\n                       хоосон жагсаалтад ValueError.\n  scholarship(gpa_val, credits, has_violation):\n                       зөрчилтэй бол 0; gpa>=3.8 ба credits>=15 бол 100;\n                       gpa>=3.4 ба credits>=12 бол 70; gpa>=3.0 бол 50; бусад 0.\n                       gpa 0-4, credits 0+ гадуур бол ValueError.\n  total_score(att, lab, quiz1, quiz2, exam):\n                       Хичээлийн онооны задаргаа: ирц 0-10, лаб 0-40,\n                       сорил тус бүр 0-10, шалгалт 0-30; гадуур бол ValueError.\n                       Буцаах утга ҮРГЭЛЖ 0-100 хооронд байна.\n\nАНХААР: Модульд ЗОРИУДААР суулгасан алдаа бий — аль автомат арга олохыг ажиглана.\n-Сорил 0-10 хооронд-B',
+            ],
+            credits=var_39,
+            has_violation=var_0,
+        )
+
+tests_pynguin/test_calc.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+gpa_val = [5154.04, 'B-\nЛаб 13-ын бай модуль — тэтгэлэг, дүнгийн тооцоолол (Лаб 9/11-ийн Java хувилбарын Python порт).\n\nСПЕЦИ...нд байна.\n\nАНХААР: Модульд ЗОРИУДААР суулгасан алдаа бий — аль автомат арга олохыг ажиглана.\n-Сорил 0-10 хооронд-B']
+credits = <built-in function hash>, has_violation = 0
+
+    def scholarship(gpa_val, credits, has_violation):
+>       if gpa_val < 0 or gpa_val > 4 or credits < 0:
+           ^^^^^^^^^^^
+E       TypeError: '<' not supported between instances of 'list' and 'int'
+
+calc.py:46: TypeError
+=========================== short test summary info ============================
+FAILED tests_pynguin/test_calc.py::test_24 - TypeError: '<' not supported bet...
+======================= 1 failed, 26 deselected in 0.10s =======================
