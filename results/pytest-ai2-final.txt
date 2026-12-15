@@ -1,0 +1,11 @@
+...............................................................x........ [ 47%]
+.........x.........x...............................x.................... [ 94%]
+.....x..x                                                                [100%]
+=========================== short test summary info ============================
+XFAIL tests_ai2/test_calc.py::test_total_score_lab_over_40_raises_error - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), total_score(10, 41, 10, 10, 30) ValueError өгөхгүй
+XFAIL tests_ai2/test_calc_extra.py::test_letter_grade_nan - КОД спекийг зөрчсөн: NaN 0-100/0-4 мужид ороогүй ч ValueError өгөхгүй (харьцуулалт False буцаадаг)
+XFAIL tests_ai2/test_calc_extra.py::test_gpa_non_finite_values[scores2] - КОД спекийг зөрчсөн: NaN 0-100/0-4 мужид ороогүй ч ValueError өгөхгүй (харьцуулалт False буцаадаг)
+XFAIL tests_ai2/test_calc_extra.py::test_total_score_decimal_invalid_boundaries[0-40.001-0-0-0] - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab=40.001 ValueError өгөхгүй
+XFAIL tests_ai2/test_calc_extra.py::test_scholarship_non_finite_gpa[nan] - КОД спекийг зөрчсөн: NaN 0-100/0-4 мужид ороогүй ч ValueError өгөхгүй (харьцуулалт False буцаадаг)
+XFAIL tests_ai2/test_calc_extra.py::test_total_score_non_finite_inputs[nan] - КОД спекийг зөрчсөн: NaN 0-100/0-4 мужид ороогүй ч ValueError өгөхгүй (харьцуулалт False буцаадаг)
+147 passed, 6 xfailed in 0.14s
