@@ -23,3 +23,10 @@ Prompt (AI 1-тэй үг үсгээрээ ижил):
 ## Үр дүн
 
 AI-ийн өгсөн код өөрчлөгдөөгүй байдлаар `tests_ai2/test_calc.py`-д хадгалагдсан (commit `ba6a352`). Ажиллуулалт: `results/pytest-ai2-before.txt`, `results/cov-ai2-before.json`.
+
+## Iteration (coverage-driven)
+
+- **Огноо, цаг:** 2026-12-15; хариултын цаг тэмдэглэгдээгүй (кодыг 23:33-д Claude чатад paste хийсэн тул тэрнээс өмнө ирсэн). Ижил чат (ChatGPT, GPT-5.6 Luna).
+- **Мессеж:** AI 1-д илгээснээр ижил текст (coverage 100%, Missing хоосон, нэмэлт тохиолдол бодож `test_calc_extra.py` өг). Үг үсгээрээ ижил эсэхийг ажиллуулсан хүн тусад нь баталгаажуулаагүй.
+- **Кодын дараах тайлбар:** тэмдэглэгдээгүй.
+- **Үр дүн:** `tests_ai2/test_calc_extra.py` өөрчлөгдөөгүй хадгалагдсан (commit `f9b013b`). Ажиллуулалт: `results/pytest-ai2-after.txt`, `results/cov-ai2-after.json`.
