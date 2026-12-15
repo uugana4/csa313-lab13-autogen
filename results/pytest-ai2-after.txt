@@ -1,0 +1,121 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.4, pytest-8.4.2, pluggy-1.7.0
+rootdir: /Users/macbook/Documents/csa313/lab13-autogen
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1, cov-7.1.0, hypothesis-6.170.36
+collected 153 items
+
+tests_ai2/test_calc.py ................................................. [ 32%]
+..............x                                                          [ 41%]
+tests_ai2/test_calc_extra.py .................F.........F............... [ 69%]
+................F.........................F..F                           [100%]
+
+=================================== FAILURES ===================================
+____________________________ test_letter_grade_nan _____________________________
+
+    def test_letter_grade_nan():
+        # NaN нь < болон > харьцуулалтад False буцаадаг.
+        # Спецификацийн дагуу ValueError хүлээнэ.
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc_extra.py:58: Failed
+_____________________ test_gpa_non_finite_values[scores2] ______________________
+
+scores = [nan]
+
+    @pytest.mark.parametrize(
+        "scores",
+        [
+            [float("inf")],
+            [float("-inf")],
+            [float("nan")],
+        ],
+    )
+    def test_gpa_non_finite_values(scores):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc_extra.py:91: Failed
+_________ test_total_score_decimal_invalid_boundaries[0-40.001-0-0-0] __________
+
+att = 0, lab = 40.001, quiz1 = 0, quiz2 = 0, exam = 0
+
+    @pytest.mark.parametrize(
+        "att, lab, quiz1, quiz2, exam",
+        [
+            (-0.001, 0, 0, 0, 0),
+            (10.001, 0, 0, 0, 0),
+            (0, -0.001, 0, 0, 0),
+            (0, 40.001, 0, 0, 0),
+            (0, 0, -0.001, 0, 0),
+            (0, 0, 10.001, 0, 0),
+            (0, 0, 0, -0.001, 0),
+            (0, 0, 0, 10.001, 0),
+            (0, 0, 0, 0, -0.001),
+            (0, 0, 0, 0, 30.001),
+        ],
+    )
+    def test_total_score_decimal_invalid_boundaries(
+        att, lab, quiz1, quiz2, exam
+    ):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc_extra.py:196: Failed
+_____________________ test_scholarship_non_finite_gpa[nan] _____________________
+
+value = nan
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            float("inf"),
+            float("-inf"),
+            float("nan"),
+        ],
+    )
+    def test_scholarship_non_finite_gpa(value):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc_extra.py:271: Failed
+___________________ test_total_score_non_finite_inputs[nan] ____________________
+
+value = nan
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            float("inf"),
+            float("-inf"),
+            float("nan"),
+        ],
+    )
+    def test_total_score_non_finite_inputs(value):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc_extra.py:284: Failed
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.14.4-final-0 _______________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      0     30      0   100%
+-----------------------------------------------------
+TOTAL        39      0     30      0   100%
+Coverage JSON written to file results/cov-ai2-after.json
+=========================== short test summary info ============================
+XFAIL tests_ai2/test_calc.py::test_total_score_lab_over_40_raises_error - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), total_score(10, 41, 10, 10, 30) ValueError өгөхгүй
+FAILED tests_ai2/test_calc_extra.py::test_letter_grade_nan - Failed: DID NOT ...
+FAILED tests_ai2/test_calc_extra.py::test_gpa_non_finite_values[scores2] - Fa...
+FAILED tests_ai2/test_calc_extra.py::test_total_score_decimal_invalid_boundaries[0-40.001-0-0-0]
+FAILED tests_ai2/test_calc_extra.py::test_scholarship_non_finite_gpa[nan] - F...
+FAILED tests_ai2/test_calc_extra.py::test_total_score_non_finite_inputs[nan]
+=================== 5 failed, 147 passed, 1 xfailed in 0.16s ===================
