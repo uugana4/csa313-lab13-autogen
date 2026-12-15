@@ -1,0 +1,24 @@
+.........................................................x....x......... [ 38%]
+....x................x.....................................xx.....xxxx.x [ 77%]
+xx......................xxxxx..........x..                               [100%]
+=========================== short test summary info ============================
+XFAIL tests_ai1/test_calc.py::test_total_score_field_above_max_raises[0.01-lab] - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab=40.01 ValueError өгөхгүй
+XFAIL tests_ai1/test_calc.py::test_total_score_field_above_max_raises[1-lab] - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab=40.01 ValueError өгөхгүй
+XFAIL tests_ai1/test_calc.py::test_total_score_result_always_within_0_100 - КОД спекийг зөрчсөн: total_score(5.0, 50, 10, 10, 30) = 105.0 > 100 (calc.py:62)
+XFAIL tests_ai1/test_calc_extra.py::test_letter_grade_nan_raises - NaN нь 0-100 мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_scholarship_nan_raises[nan-15] - NaN нь gpa 0-4 мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_scholarship_nan_raises[3.5-nan] - NaN нь gpa 0-4 мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_raises[40.01] - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab 40-өөс их ч ValueError өгөхгүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_raises[45] - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab 40-өөс их ч ValueError өгөхгүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_raises[49.99] - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab 40-өөс их ч ValueError өгөхгүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_raises[50] - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab 40-өөс их ч ValueError өгөхгүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_with_others_max_raises[40.01] - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab 40-өөс их ч ValueError өгөхгүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_with_others_max_raises[45] - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab 40-өөс их ч ValueError өгөхгүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_lab_above_40_with_others_max_raises[50] - КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab 40-өөс их ч ValueError өгөхгүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_nan_raises[att] - NaN нь зөвшөөрөгдөх мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_nan_raises[lab] - NaN нь зөвшөөрөгдөх мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_nan_raises[quiz1] - NaN нь зөвшөөрөгдөх мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_nan_raises[quiz2] - NaN нь зөвшөөрөгдөх мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_total_score_nan_raises[exam] - NaN нь зөвшөөрөгдөх мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй
+XFAIL tests_ai1/test_calc_extra.py::test_any_accepted_total_score_is_gradeable - КОД спекийг зөрчсөн: total_score нь 100-аас их (100.5) утга буцаасан, letter_grade ValueError (calc.py:62 -> calc.py:24)
+167 passed, 19 xfailed in 0.18s

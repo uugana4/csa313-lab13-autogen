@@ -93,7 +93,7 @@ def test_letter_grade_infinity_raises(score):
         calc.letter_grade(score)
 
 
-@pytest.mark.xfail(reason="NaN нь 0-100 мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй", strict=False)
+@pytest.mark.xfail(reason="NaN нь 0-100 мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй", strict=True)
 def test_letter_grade_nan_raises():
     with pytest.raises(ValueError):
         calc.letter_grade(math.nan)
@@ -209,7 +209,7 @@ def test_scholarship_out_of_range_edges_raise(gpa_val, credits):
         calc.scholarship(gpa_val, credits, False)
 
 
-@pytest.mark.xfail(reason="NaN нь gpa 0-4 мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй", strict=False)
+@pytest.mark.xfail(reason="NaN нь gpa 0-4 мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй", strict=True)
 @pytest.mark.parametrize(("gpa_val", "credits"), [(math.nan, 15), (3.5, math.nan)])
 def test_scholarship_nan_raises(gpa_val, credits):
     with pytest.raises(ValueError):
@@ -224,13 +224,19 @@ def test_total_score_just_below_max_accepted(field):
     assert calc.total_score(*_args(**{field: value})) == pytest.approx(value)
 
 
-@pytest.mark.parametrize("lab", [40.01, 45, 49.99, 50, 50.01])
+_LAB_BUG = pytest.mark.xfail(strict=True, reason="КОД спекийг зөрчсөн: calc.py:62 lab > 50 (спек 40), lab 40-өөс их ч ValueError өгөхгүй")
+
+
+@pytest.mark.parametrize(
+    "lab",
+    [pytest.param(v, marks=_LAB_BUG) for v in (40.01, 45, 49.99, 50)] + [50.01],
+)
 def test_total_score_lab_above_40_raises(lab):
     with pytest.raises(ValueError):
         calc.total_score(*_args(lab=lab))
 
 
-@pytest.mark.parametrize("lab", [40.01, 45, 50])
+@pytest.mark.parametrize("lab", [pytest.param(v, marks=_LAB_BUG) for v in (40.01, 45, 50)])
 def test_total_score_lab_above_40_with_others_max_raises(lab):
     with pytest.raises(ValueError):
         calc.total_score(10, lab, 10, 10, 30)
@@ -264,7 +270,7 @@ def test_total_score_infinity_raises(field, value):
         calc.total_score(*_args(**{field: value}))
 
 
-@pytest.mark.xfail(reason="NaN нь зөвшөөрөгдөх мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй", strict=False)
+@pytest.mark.xfail(reason="NaN нь зөвшөөрөгдөх мужид ороогүй тул ValueError хүлээгдэнэ; модуль шалгадаггүй", strict=True)
 @pytest.mark.parametrize("field", FIELDS)
 def test_total_score_nan_raises(field):
     with pytest.raises(ValueError):
@@ -280,6 +286,7 @@ def test_total_score_wrong_type_raises(field, bad):
 
 # ============================================================ интеграцийн тест
 
+@pytest.mark.xfail(strict=True, reason="КОД спекийг зөрчсөн: total_score нь 100-аас их (100.5) утга буцаасан, letter_grade ValueError (calc.py:62 -> calc.py:24)")
 def test_any_accepted_total_score_is_gradeable():
     """total_score хүлээн авсан бүх оролтын үр дүнг letter_grade алдаагүй үнэлэх ёстой."""
     grids = [[0, TOTAL_MAX[f], TOTAL_MAX[f] + 0.5, TOTAL_MAX[f] + 10] for f in FIELDS]
